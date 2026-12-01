@@ -7,6 +7,8 @@ export const authRouter = express.Router();
  * @swagger
  * /api/auth/register:
  *   post:
+ *     tags:
+ *       - Auth
  *     summary: Register a new user
  *     description: Create a new user account
  *     requestBody:
@@ -41,6 +43,8 @@ authRouter.post("/register", AuthController.register);
  * @swagger
  * /api/auth/login:
  *   post:
+ *     tags:
+ *       - Auth
  *     summary: Login a user
  *     description: Authenticate a user and return a JWT token
  *     requestBody:
