@@ -9,6 +9,7 @@ import { sketchRouter } from "./routes/sketchRoutes.js";
 import { authRouter } from "./routes/authRoutes.js";
 import { wordRouter } from "./routes/wordRoutes.js";
 import { guessRouter } from "./routes/guessRoutes.js";
+import { statsRouter } from "./routes/statsRoutes.js";
 
 dotenv.config();
 //Create an Express application
@@ -56,7 +57,9 @@ app.use("/api-docs", swaggerUI.serve, swaggerUI.setup(swaggerSpec));
 app.use("/api/sketches", sketchRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/words", wordRouter);
+app.use("/api/stats", statsRouter);
 app.use("/api/sketches/:sketchId/guesses", guessRouter);
+
 
 //middleware error handler
 app.use((err, req, res, next) => {

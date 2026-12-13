@@ -27,9 +27,9 @@ export const guessRouter = express.Router({ mergeParams: true });
  *           schema:
  *             type: object
  *             required:
- *               - word
+ *               - attemptedText
  *             properties:
- *               word:
+ *               attemptedText:
  *                 type: string
  *                 example: casa
  *     responses:

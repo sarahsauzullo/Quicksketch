@@ -1,4 +1,4 @@
-import { Sketch, User, Word } from "../models/Database.js";
+import { Sketch, User } from "../models/Database.js";
 export class SketchController {
   // Create a new sketch (requires authentication)
   static async createSketch(req, res, next) {
@@ -38,15 +38,15 @@ export class SketchController {
       //findAll is a Sequelize method that retrieves all records from the Sketch table
       const sketches = await Sketch.findAll({
         //include the associated user and word information in the response
+        attributes: { exclude: ["wordId"] },
         include: [
           { model: User, as: "author", attributes: ["id", "username"] },
-          { model: Word, as: "word", attributes: ["id", "text"] },
         ],
         order: [["createdAt", "DESC"]], //order the sketches by creation date in descending order
       });
       //Return the sketches in the response
       return res.status(200).json({ sketches });
-    } catch(error) {
+    } catch (error) {
       next(error); //If an error occurs, pass it to the next middleware
     }
   }
@@ -58,9 +58,9 @@ export class SketchController {
       const sketchID = req.params.id;
       //Retrieve the sketch from the database by its primary key (ID), including associated user and word information
       const sketch = await Sketch.findByPk(sketchID, {
+        attributes: { exclude: ["wordId"] },
         include: [
           { model: User, as: "author", attributes: ["id", "username"] },
-          { model: Word, as: "word", attributes: ["id", "text"] },
         ],
       });
       //If the sketch is not found, return a 404 Not Found response
