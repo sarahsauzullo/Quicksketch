@@ -1,0 +1,31 @@
+<section>
+    <h1>Login</h1>
+    <form [formGroup]="loginForm" (ngSubmit)="handleLogin()">
+        <div>
+            <label for="username">Username:</label>
+            <input id="username" type="text" formControlName="username" />
+            @if (submitted && loginForm.controls.username.errors?.['required']) {
+               <p>username is required</p>
+            }
+        </div>
+        <div>
+            <label for="password">Password:</label>
+            <input id="password" type="password" formControlName="password" />
+            @if (submitted && loginForm.controls.password.errors) {
+                <p>password is required</p>
+                @if (loginForm.controls.password.errors['required']) {
+                    <p>password is required</p>
+                }
+            
+                @if (loginForm.controls.password.errors['minlength']) {
+                <p>password must be at least 6 characters</p>
+                } 
+        }
+        </div>
+        @if(errorMessage) {
+            <p>{{errorMessage}}</p>
+        }
+         <button type = "submit"> Login</button>
+    </form>
+    <p>Don't have an account? <a href="/register">Submit here</a></p>
+</section>
