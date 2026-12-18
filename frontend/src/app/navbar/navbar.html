@@ -1,17 +1,39 @@
-<nav>
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
-    QuickSketch</a>
-    |
-    <a routerLink="/gallery" routerLinkActive="active">Gallery</a> |
-    <a routerLink="/rankings" routerLinkActive="active">Rankings</a> |
+<nav class="navbar navbar-expand bg-body-tertiary border-bottom">
+  <div class="container">
+    <a
+      routerLink="/"
+      routerLinkActive="active"
+      class="navbar-brand"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      QuickSketch</a
+    >
+    <div class="navbar-nav">
+      <a routerLink="/gallery" routerLinkActive="active" class="nav-link">Gallery</a>
+      <a routerLink="/rankings" routerLinkActive="active" class="nav-link">Rankings</a>
+    </div>
+    <div class="navbar-nav ms-auto align-items-center gap-2">
+      @if (authService.isUserAuthenticated()) {
+        <a routerLink="/draw" routerLinkActive="active" class="nav-link">Draw</a>
+        <a routerLink="/stats" routerLinkActive="active" class="nav-link"
+          >Stats ({{ authService.user() }})</a
+        >
 
-    @if (authService.isUserAuthenticated()) {
-        <a routerLink="/draw" routerLinkActive="active">Draw</a> |
-        <a routerLink="/stats" routerLinkActive="active">Stats ({{authService.user()}})</a>
-        |
-        <button type ="button" (click)="onLogout()">Logout</button>
-    } @else {
-        <a routerLink="/login" routerLinkActive="active">Login</a> |
-        <a routerLink="/register" routerLinkActive="active">Register</a>
-    }
+        <button type="button" (click)="onLogout()">Logout</button>
+      } @else {
+        <a
+          routerLink="/login"
+          routerLinkActive="active"
+          class="nav-link"
+          >Login</a
+        >
+        <a
+          routerLink="/register"
+          routerLinkActive="active"
+          class="nav-link"
+          >Register</a
+        >
+      }
+    </div>
+  </div>
 </nav>

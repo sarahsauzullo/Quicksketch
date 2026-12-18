@@ -12,7 +12,7 @@ export class Draw implements OnInit, OnDestroy {
   private restBackend = inject(RestBackend);
   private router = inject(Router);
 
-  @ViewChild('sketchCanvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('sketchCanvas', { static: false }) canvasRef!: ElementRef<HTMLCanvasElement>;
 
   currentWord = signal<any>(null);
   loadingWord = signal(true);
@@ -105,10 +105,14 @@ export class Draw implements OnInit, OnDestroy {
     this.ctx.closePath();
   }
   private getCoords(event: MouseEvent) {
-    const rect = this.canvasRef.nativeElement.getBoundingClientRect();
+
+    const canvas = this.canvasRef.nativeElement;
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
     return {
-      x: event.clientX - rect.left,
-      y: event.clientY - rect.top,
+      x: (event.clientX - rect.left)*scaleX,
+      y: (event.clientY - rect.top)*scaleY,
     };
   }
   clearCanvas() {

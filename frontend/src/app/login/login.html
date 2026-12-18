@@ -1,30 +1,35 @@
-<section>
-    <h1>Login</h1>
+<section >
+    <div class="row justify-content-center">
+    <div class="col-12 col-md-6 col-lg-4">
+      
+    <h1 class="mt-5">Login</h1>
     <form [formGroup]="loginForm" (ngSubmit)="handleLogin()">
-        <div>
-            <label for="username">Username:</label>
-            <input id="username" type="text" formControlName="username" />
+        <div class="mb-3">
+            <label for="username" class="form-label">Username:</label>
+            <input id="username" type="text" formControlName="username" class="form-control" />
             @if (submitted && loginForm.controls.username.errors?.['required']) {
-               <p>username is required</p>
+               <p class="text-danger small mt-1">username is required</p>
             }
         </div>
-        <div>
-            <label for="password">Password:</label>
-            <input id="password" type="password" formControlName="password" />
+        <div class="mb-3">
+            <label for="password" class="form-label">Password:</label>
+            <input id="password" type="password" formControlName="password" class="form-control" />
             @if (submitted && loginForm.controls.password.errors) {
                 @if (loginForm.controls.password.errors['required']) {
-                    <p>password is required</p>
+                    <p class="text-danger small mt-1">password is required</p>
                 }
             
                 @if (loginForm.controls.password.errors['minlength']) {
-                <p>password must be at least 6 characters</p>
+                <p class="text-danger small mt-1">password must be at least 6 characters</p>
                 } 
         }
         </div>
         @if(errorMessage) {
-            <p>{{errorMessage}}</p>
+            <p class="alert alert-danger ">{{errorMessage}}</p>
         }
-         <button type = "submit"> Login</button>
+         <button type = "submit" class="btn btn-primary "> Login</button>
     </form>
-    <p>Don't have an account? <a routerLink="/register">Submit here</a></p>
+    <p class="mt-3">Don't have an account? <a routerLink="/register">Sign up here</a></p>
+    </div>
+    </div>
 </section>
