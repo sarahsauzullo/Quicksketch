@@ -1,1 +1,43 @@
-<p>register works!</p>
+<section>
+  <h1>Register</h1>
+  <form [formGroup]="registerForm" (ngSubmit)="handleSubmit()">
+    <div>
+      <label for="username">Username:</label>
+      <input id="username" type="text" formControlName="username" />
+      @if (submitted && registerForm.controls.username.errors?.['required']) {
+        <p>username is required</p>
+      }
+    </div>
+    <div>
+      <label for="email">Email:</label>
+      <input id="email" type="email" formControlName="email" />
+      @if (submitted && registerForm.controls.email.errors) {
+        @if (registerForm.controls.email.errors['required']) {
+          <p>email is required</p>
+        }
+        @if (registerForm.controls.email.errors['email']) {
+          <p>invalid email format</p>
+        }
+      }
+    </div>
+    <div>
+      <label for="password">Password:</label>
+      <input id="password" type="password" formControlName="password" />
+      @if (submitted && registerForm.controls.password.errors) {
+        @if (registerForm.controls.password.errors['required']) {
+          <p>password is required</p>
+        }
+
+        @if (registerForm.controls.password.errors['minlength']) {
+          <p>password must be at least 6 characters</p>
+        }
+      }
+    </div>
+
+    @if (errorMessage) {
+      <p>{{ errorMessage }}</p>
+    }
+    <button type="submit">Register</button>
+  </form>
+  <p>Already have an account? <a routerLink="/login">Login here</a></p>
+</section>

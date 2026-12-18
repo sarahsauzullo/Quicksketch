@@ -25,10 +25,9 @@ const allowedOrigins = (process.env.CORS_ORIGINS || "")
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
-app.use(cors({ origin: allowedOrigins })); // Allow CORS only for explicitly configured origins
+app.use(cors({ origin: "http://localhost:4200" }));
+console.log("CORS ATTIVO PER LOCALHOST:4200"); // Allow CORS only for explicitly configured origins
 app.use(express.json()); // Parse incoming JSON requests;
-
-
 
 //generate swagger documentation
 const swaggerSpec = swaggerJSDoc({
@@ -59,7 +58,6 @@ app.use("/api/auth", authRouter);
 app.use("/api/words", wordRouter);
 app.use("/api/stats", statsRouter);
 app.use("/api/sketches/:sketchId/guesses", guessRouter);
-
 
 //middleware error handler
 app.use((err, req, res, next) => {

@@ -12,7 +12,6 @@
             <label for="password">Password:</label>
             <input id="password" type="password" formControlName="password" />
             @if (submitted && loginForm.controls.password.errors) {
-                <p>password is required</p>
                 @if (loginForm.controls.password.errors['required']) {
                     <p>password is required</p>
                 }
@@ -27,5 +26,5 @@
         }
          <button type = "submit"> Login</button>
     </form>
-    <p>Don't have an account? <a href="/register">Submit here</a></p>
+    <p>Don't have an account? <a routerLink="/register">Submit here</a></p>
 </section>

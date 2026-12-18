@@ -1,1 +1,67 @@
-<p>draw works!</p>
+<section>
+  <h1>Create a new Sketch</h1>
+
+  @if (errorMessage()) {
+    <p role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (!isDrawing()) {
+    @if (loadingWord()) {
+      <p>Loading word...</p>
+    } @else if (currentWord()) {
+      <div>
+        <p>
+          Your word is:
+          <strong>{{ currentWord().word || currentWord().text || currentWord().name }}</strong>
+        </p>
+        <button type="button" (click)="fetchRandomWord()">Change Word</button>
+        <button type="button" (click)="startGame()">Start Drawing (60s)</button>
+      </div>
+    } @else {
+      <button type="button" (click)="fetchRandomWord()">Try Again</button>
+    }
+  } @else {
+    <div>
+      <p>
+        Word:
+        <strong>{{ currentWord().word || currentWord().text || currentWord().name }}</strong>
+        Time left: <strong>{{ timeLeft() }} seconds</strong>
+      </p>
+
+      <div class="toolbar">
+        <label>
+          Color:
+          <input
+            type="color"
+            [value]="brushColor"
+            (input)="brushColor = $any($event.target).value"
+          />
+        </label>
+        <label>
+          Brush size:
+          <input
+            type="range"
+            min="1"
+            max="20"
+            [value]="brushSize"
+            (input)="brushSize = +$any($event.target).value"
+          />
+        </label>
+        <button type="button" (click)="clearCanvas()">Clear</button>
+        <button type="button" (click)="submitSketch()" [disabled]="saving()">
+          {{ saving() ? 'Saving...' : 'Submit Sketch' }}
+        </button>
+      </div>
+
+      <canvas
+        #sketchCanvas
+        width="600"
+        height="400"
+        (mousedown)="startDrawing($event)"
+        (mousemove)="draw($event)"
+        (mouseup)="stopDrawing()"
+        (mouseleave)="stopDrawing()"
+      ></canvas>
+    </div>
+  }
+</section>

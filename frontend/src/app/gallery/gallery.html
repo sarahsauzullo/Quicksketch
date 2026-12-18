@@ -1,1 +1,27 @@
-<p>gallery works!</p>
+<section>
+  <h1>Gallery of sketches</h1>
+
+  @if (loading()) {
+    <p>Loading sketches...</p>
+  } @else if (errorMessage()) {
+    <p>{{ errorMessage() }}</p>
+  } @else {
+    <div class="gallery-grid">
+      @for (sketch of sketches(); track sketch.id) {
+        <article class="sketch-card">
+          <img [src]="sketch.imageData || sketch.image_data" alt="Sketch: #{{ sketch.id }}" />
+          <div class="sketch-info">
+            <p>Author: {{ sketch.User?.username || sketch.author?.username || 'Anonymous' }}</p>
+            @if (authService.isUserAuthenticated()) {
+              <a [routerLink]="['/sketch', sketch.id]">Try guess this sketch</a>
+            } @else {
+              <a [routerLink]="['/sketch', sketch.id]">View this sketch</a>
+            }
+          </div>
+        </article>
+      } @empty {
+        <p>No sketches available. Be the first to create one!</p>
+      }
+    </div>
+  }
+</section>
