@@ -20,7 +20,12 @@ export class Draw implements OnInit, OnDestroy {
   timeLeft = signal(60);
   errorMessage = signal('');
   saving = signal(false);
-
+  isEraser=signal(false);
+  canUndo=signal(false);
+  canRedo=signal(false)
+  
+  private undoStack: ImageData[] = [];
+  private redoStack: ImageData[] = [];
   private ctx: CanvasRenderingContext2D | null = null;
   private painting = false;
   private timerId: ReturnType<typeof setInterval> | null = null;
@@ -51,12 +56,17 @@ export class Draw implements OnInit, OnDestroy {
     this.isDrawing.set(true);
     this.timeLeft.set(60);
     this.errorMessage.set('');
+    
 
     setTimeout(() => {
       const canvas = this.canvasRef.nativeElement;
       this.ctx = canvas.getContext('2d');
       if (this.ctx) {
         this.ctx.fillStyle = '#FFFFFF';
+        this.undoStack = [];
+        this.redoStack = [];
+        this.updateHistoryState();
+        this.isEraser.set(false);
         this.ctx.fillRect(0, 0, canvas.width, canvas.height);
         this.ctx.lineCap = 'round';
         this.ctx.lineJoin = 'round';
@@ -86,6 +96,7 @@ export class Draw implements OnInit, OnDestroy {
 
   startDrawing(event: MouseEvent) {
     if (!this.ctx || this.timeLeft() <= 0) return;
+    this.saveSnapshot();
     this.painting = true;
     const { x, y } = this.getCoords(event);
     this.ctx.beginPath();
@@ -94,7 +105,7 @@ export class Draw implements OnInit, OnDestroy {
   draw(event: MouseEvent) {
     if (!this.painting || !this.ctx) return;
     const { x, y } = this.getCoords(event);
-    this.ctx.strokeStyle = this.brushColor;
+    this.ctx.strokeStyle = this.isEraser() ? '#FFFFFF' : this.brushColor;
     this.ctx.lineWidth = this.brushSize;
     this.ctx.lineTo(x, y);
     this.ctx.stroke();
@@ -117,6 +128,7 @@ export class Draw implements OnInit, OnDestroy {
   }
   clearCanvas() {
     if (!this.ctx) return;
+    this.saveSnapshot();
     const canvas = this.canvasRef.nativeElement;
     this.ctx.clearRect(0, 0, canvas.width, canvas.height);
     this.ctx.fillStyle = '#FFFFFF';
@@ -148,6 +160,48 @@ export class Draw implements OnInit, OnDestroy {
         },
       });
   }
+  private saveSnapshot() {
+    if (!this.ctx) return;
+    const canvas = this.canvasRef.nativeElement;
+    if(this.undoStack.length >= 30) {
+      this.undoStack.shift(); // Remove the oldest snapshot if we exceed the limit
+    }
+    this.undoStack.push(this.ctx.getImageData(0, 0, canvas.width, canvas.height));
+    this.redoStack = []; // Clear redo stack on new action
+    this.updateHistoryState();
+  }
+
+  private updateHistoryState() {
+    this.canUndo.set(this.undoStack.length > 0);
+    this.canRedo.set(this.redoStack.length > 0);
+  }
+
+ undo() {
+  if (!this.ctx) return;
+  const previous = this.undoStack.pop();
+  if (!previous) return;
+
+  const canvas = this.canvasRef.nativeElement;
+  this.redoStack.push(this.ctx.getImageData(0, 0, canvas.width, canvas.height));
+  this.ctx.putImageData(previous, 0, 0);
+  this.updateHistoryState();
+}
+
+redo() {
+  if (!this.ctx) return;
+  const next = this.redoStack.pop();
+  if (!next) return;
+
+  const canvas = this.canvasRef.nativeElement;
+  this.undoStack.push(this.ctx.getImageData(0, 0, canvas.width, canvas.height));
+  this.ctx.putImageData(next, 0, 0);
+  this.updateHistoryState();
+}
+
+  toggleEraser() {
+    this.isEraser.set(!this.isEraser());
+  }
+
   ngOnDestroy() {
     this.stopTimer();
   }
