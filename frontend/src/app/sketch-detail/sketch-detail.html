@@ -1,1 +1,99 @@
-<p>sketch-detail works!</p>
+<section>
+  <div class="mb-3">
+    <a routerLink="/gallery" class="btn btn-outline-secondary btn-sm">&larr; Back to Gallery</a>
+  </div>
+
+  @if (loading()) {
+    <div class="text-center">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  } @else if (errorMessage() && !sketch()) {
+    <div class="alert alert-danger" role="alert">
+      {{ errorMessage() }}
+    </div>
+  } @else if (sketch()) {
+    <div class="row g-4 align-items-start">
+      <div class="col-12 col-lg-7">
+        <div class="card shadow-sm">
+          <div class="card-body p-3 bg-white rounded">
+            <img
+              [src]="sketch()?.image"
+              alt="Sketch by {{ sketch().author?.username || 'Unknown' }}"
+              class="img-fluid d-block mx-auto rounded"
+            />
+          </div>
+          <div
+            class="card-footer d-flex justify-content-between align-items-center flex-wrap text-body-secondary small"
+          >
+            <span
+              >By <strong>{{ sketch().author?.username || 'Unknown' }}</strong></span
+            >
+            <span> {{ sketch().createdAt | date: 'medium' }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-5">
+        <div class="card shadow-sm">
+          <div class="card-body p-4">
+            <h1 class="h4 card-title">Guess the Sketch</h1>
+            @if (!authService.isAuthenticated()) {
+              <p class="text-body-secondary">Sign in to try guessing this sketch.</p>
+            } @else if (isAuthor()) {
+              <div class="alert alert-info mb-0" role="alert">
+                You are the author of this sketch. You cannot guess your own sketch.
+              </div>
+            } @else {
+              @if (won()) {
+                <div class="alert alert-success mb-0" role="alert">
+                  <strong>Congratulations! You guessed the sketch correctly.</strong>
+                  @if (winningWord()) {
+                    The word was <strong>{{ winningWord() }}</strong>.
+                  }
+                </div>
+              } @else if (lost()) {
+                <div class="alert alert-danger mb-0" role="alert">
+                  <strong>Out of attempts.</strong>
+                  @if (solution()) {
+                    The word was <strong>{{ solution() }}</strong>.
+                  }
+                </div>
+              } @else {
+                <p class="text-body-secondary small mb-3">
+                  Enter your guess below. ({{ attemptsLeft() }}
+                  {{ attemptsLeft() === 1 ? 'attempt' : 'attempts' }} left)
+                </p>
+
+                <form (ngSubmit)="onSubmitGuess()" class="mb-3">
+                  <div class="input-group">
+                    <input
+                      type="text"
+                      name="guessInput"
+                      class="form-control"
+                      placeholder="Enter your guess..."
+                      [(ngModel)]="guessInput"
+                      autocomplete="off"
+                      required
+                    />
+                    <button
+                      type="submit"
+                      class="btn btn-primary"
+                      [disabled]="submitting() || !guessInput.trim()"
+                    >
+                      @if (submitting()) {
+                        Sending...
+                      } @else {
+                        Guess
+                      }
+                    </button>
+                  </div>
+                </form>
+              }
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</section>

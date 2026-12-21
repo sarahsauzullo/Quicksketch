@@ -11,7 +11,7 @@ export class GuessController {
       //Get the user ID from the authenticated user
       const userId = req.user.id;
 
-      if (!attemptedText) {
+      if (!attemptedText || !attemptedText.trim()) {
         return res.status(400).json({ message: "attemptedText is required" });
       }
 
@@ -54,7 +54,7 @@ export class GuessController {
           isCorrect: true,
         },
       });
-      
+
       if (previousCorrectGuesses) {
         return res.status(409).json({
           message: "You have already guessed correctly for this sketch",
@@ -70,7 +70,7 @@ export class GuessController {
 
       //Create a new guess in the database
       const guess = await Guess.create({
-        attemptedText,
+        attemptedText: attemptedText.trim(),
         attemptNumber,
         isCorrect,
         sketchId,
@@ -103,9 +103,20 @@ export class GuessController {
       const { sketchId } = req.params;
       const guesses = await Guess.findAll({
         where: { sketchId, userId: req.user.id },
-        order: [["createdAt", "DESC"]],
+        order: [["attemptNumber", "DESC"]],
       });
-      return res.status(200).json({ guesses });
+      const won = guesses.some((guess) => guess.isCorrect);
+      const lost = !won && guesses.length >= 10;
+      const response = { guesses };
+      if (lost || won) {
+        const sketch = await Sketch.findByPk(sketchId, {
+          include: [{ model: Word, as: "word" }],
+        });
+        if (sketch?.word) {
+          response.solution = sketch.word.text;
+        }
+      }
+      return res.status(200).json(response);
     } catch (error) {
       next(error);
     }

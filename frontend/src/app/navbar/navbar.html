@@ -19,7 +19,7 @@
           >Stats ({{ authService.user() }})</a
         >
 
-        <button type="button" (click)="onLogout()">Logout</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="onLogout()">Logout</button>
       } @else {
         <a
           routerLink="/login"

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-// payload sent to the backend for login and register requests 
+// payload sent to the backend for login and register requests
 export interface LoginRequest {
   username: string;
   password: string;
@@ -21,20 +21,20 @@ export interface LoginResponse {
   };
 }
 export interface RegisterResponse {
-    message: string;
-    user:{
-        id: number;
-        username: string;
-        email: string;
-    };
+  message: string;
+  user: {
+    id: number;
+    username: string;
+    email: string;
+  };
 }
 
 @Injectable({
   providedIn: 'root',
 })
 export class RestBackend {
-    //base URL for the backend API
-  private url = 'http://localhost:3000/api'; 
+  //base URL for the backend API
+  private url = 'http://localhost:3000/api';
 
   //Default HTTP headers for JSON requests
   private httpOptions = {
@@ -78,25 +78,30 @@ export class RestBackend {
   }
 
   //--GUESS--
-  submitGuess(sketchId: number | string, attemptText: string) {
+  submitGuess(sketchId: number | string, attemptedText: string) {
     return this.http.post<any>(
       `${this.url}/sketches/${sketchId}/guesses`,
-      { attempt_text: attemptText },
+      { attemptedText: attemptedText },
       this.httpOptions,
     );
   }
 
   //--STATISTICS E RANKINGS--
-  
+
   getBestDrawers() {
-  return this.http.get<any[]>(`${this.url}/stats/ranking/drawers`);
-}
+    return this.http.get<any[]>(`${this.url}/stats/ranking/drawers`);
+  }
 
-getBestGuessers() {
-  return this.http.get<any[]>(`${this.url}/stats/ranking/guessers`);
-}
+  getBestGuessers() {
+    return this.http.get<any[]>(`${this.url}/stats/ranking/guessers`);
+  }
 
-getMyStats() {
-  return this.http.get<any>(`${this.url}/stats/my-stats`);
-}
+  getMyStats() {
+    return this.http.get<any>(`${this.url}/stats/my-stats`);
+  }
+  getGuessAttempts(sketchId: number | string) {
+    return this.http.get<{ guesses: any[]; solution?: string }>(
+      `${this.url}/sketches/${sketchId}/guesses`,
+    );
+  }
 }
