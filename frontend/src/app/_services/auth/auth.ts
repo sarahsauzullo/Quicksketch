@@ -1,7 +1,9 @@
 import { Injectable, WritableSignal, computed, effect, signal } from '@angular/core';
-import { jwtDecode } from 'jwt-decode';
+import { jwtDecode, JwtPayload } from 'jwt-decode';
 //DA COMMENTARE
-
+type CustomJwtPayload = JwtPayload & {
+  username?: string;
+};
 type AuthState = {
   user: string | null;
   token: string | null;
@@ -11,13 +13,8 @@ type AuthState = {
 @Injectable({
   providedIn: 'root',
 })
-
 export class AuthService {
-  authState: WritableSignal<AuthState> = signal<AuthState>({
-    user: this.getUser(),
-    token: this.getToken(),
-    isAuthenticated: this.verifyToken(this.getToken()),
-  });
+  authState: WritableSignal<AuthState> = signal<AuthState>(this.getInitialState());
 
   user = computed(() => this.authState().user);
   token = computed(() => this.authState().token);
@@ -40,45 +37,67 @@ export class AuthService {
       }
     });
   }
+  private getInitialState(): AuthState {
+    const token = this.getToken();
+    const decoded = this.decodeValidToken(token);
+    if (!decoded) {
+      return {
+        user: null,
+        token: null,
+        isAuthenticated: false,
+      };
+    }
+    return {
+      user: decoded.username ?? this.getUser(),
+      token,
+      isAuthenticated: true,
+    };
+  }
+  private decodeValidToken(token: string | null): CustomJwtPayload | null {
+    if(!token) {
+      return null;
+    }
+    try {
+      const decoded = jwtDecode<CustomJwtPayload>(token);
+      if(typeof decoded.exp !== 'number' || Date.now() >= decoded.exp * 1000) {
+        return null;
+      }
+      return decoded;
+    } catch (error) {
+      console.error('Error decoding token:', error);
+      return null;
+    }
+  }
 
-   updatetoken(token: string) {
-    const decodedToken: any = jwtDecode(token);
-    const user = decodedToken.username;
+  updatetoken(token: string) {
+    const decoded=this.decodeValidToken(token);
+    if(!decoded){
+      this.logout();
+      return;
+    }
     this.authState.set({
-      user: user,
-      token: token,
-      isAuthenticated: this.verifyToken(token),
+      user: decoded.username ?? null,
+      token,
+      isAuthenticated: true,
     });
   }
 
-   getToken() {
+  getToken() {
     return localStorage.getItem('token');
   }
 
-   getUser() {
+  getUser() {
     return localStorage.getItem('user');
   }
 
-   verifyToken(token: string | null): boolean {
-    if (token !== null) {
-      try {
-        const decodedToken = jwtDecode(token) as any;
-        const expiration = decodedToken.exp;
-        if (expiration == undefined || Date.now() >= expiration * 1000) {
-          return false;
-        } else {
-          return true;
-        }
-      } catch (error) {
-        console.error('Error decoding token:', error);
-        return false;
-      }
-    }
-    return false;
+  verifyToken(token: string | null): boolean {
+  return this.decodeValidToken(token) !== null;
   }
+
   isUserAuthenticated(): boolean {
     return this.verifyToken(this.getToken());
   }
+
   logout() {
     this.authState.set({
       user: null,

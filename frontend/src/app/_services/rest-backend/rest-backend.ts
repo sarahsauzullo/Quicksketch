@@ -28,6 +28,24 @@ export interface RegisterResponse {
     email: string;
   };
 }
+export interface MyStats {
+  totalSketchesCreated: number;
+  wordsGuessed: number;
+  attemptsUsedToGuess: number;
+  wordsNotGuessed: number;
+}
+export interface BestDrawer {
+  id: number;
+  username: string;
+  totalSketches: number;
+  guessedSketches: number;
+  percentage: number;
+}
+export interface BestGuesser {
+  id: number;
+  username: string;
+  wordsGuessed: number;
+}
 
 @Injectable({
   providedIn: 'root',

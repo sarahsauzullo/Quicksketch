@@ -1,38 +1,33 @@
-<nav class="navbar navbar-expand bg-body-tertiary border-bottom">
+<nav
+  class="navbar navbar-expand-md bg-body-tertiary border-bottom"
+  aria-label="Main navigation">
   <div class="container">
     <a
       routerLink="/"
       routerLinkActive="active"
       class="navbar-brand"
       [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
     >
       QuickSketch</a
     >
     <div class="navbar-nav">
-      <a routerLink="/gallery" routerLinkActive="active" class="nav-link">Gallery</a>
-      <a routerLink="/rankings" routerLinkActive="active" class="nav-link">Rankings</a>
+      <a routerLink="/gallery" routerLinkActive="active" class="nav-link" ariaCurrentWhenActive="page">Gallery</a>
+      <a routerLink="/rankings" routerLinkActive="active" class="nav-link" ariaCurrentWhenActive="page">Rankings</a>
     </div>
     <div class="navbar-nav ms-auto align-items-center gap-2">
-      @if (authService.isUserAuthenticated()) {
-        <a routerLink="/draw" routerLinkActive="active" class="nav-link">Draw</a>
+      @if (authService.isAuthenticated()) {
+        <a routerLink="/draw" routerLinkActive="active" class="nav-link" ariaCurrentWhenActive="page">Draw</a>
         <a routerLink="/stats" routerLinkActive="active" class="nav-link"
-          >Stats ({{ authService.user() }})</a
+          ariaCurrentWhenActive="page">Stats ({{ authService.user() }})</a
         >
 
-        <button type="button" class="btn btn-outline-secondary" (click)="onLogout()">Logout</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="onLogout()">
+          Logout
+        </button>
       } @else {
-        <a
-          routerLink="/login"
-          routerLinkActive="active"
-          class="nav-link"
-          >Login</a
-        >
-        <a
-          routerLink="/register"
-          routerLinkActive="active"
-          class="nav-link"
-          >Register</a
-        >
+        <a routerLink="/login" routerLinkActive="active" class="nav-link" ariaCurrentWhenActive="page">Login</a>
+        <a routerLink="/register" routerLinkActive="active" class="nav-link" ariaCurrentWhenActive="page">Register</a>
       }
     </div>
   </div>

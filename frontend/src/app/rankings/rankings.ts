@@ -1,19 +1,8 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { RestBackend } from '../_services/rest-backend/rest-backend';
+import { RestBackend , BestDrawer, BestGuesser} from '../_services/rest-backend/rest-backend';
 import { RouterLink } from '@angular/router';
 
-interface BestDrawer {
-  id: number;
-  username: string;
-  totalSketches: number;
-  guessedSketches: number;
-  percentage: number;
-}
-interface BestGuesser {
-  id: number;
-  username: string;
-  wordsGuessed: number;
-}
+
 
 @Component({
   imports: [RouterLink],

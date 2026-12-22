@@ -14,7 +14,7 @@ import { FormsModule } from '@angular/forms';
 export class SketchDetail implements OnInit {
   private route = inject(ActivatedRoute);
   private restBackend = inject(RestBackend);
-  private authService = inject(AuthService);
+  authService = inject(AuthService);
 
   sketch = signal<any>(null);
   loading = signal(true);
@@ -37,11 +37,14 @@ export class SketchDetail implements OnInit {
   attemptsLeft = computed(() => Math.max(0, 10 - this.attemptsUsed()));
   lost = computed(() => !this.won() && this.attemptsUsed() >= 10);
   gameOver = computed(() => this.won() || this.lost());
-  winningWord = computed(() =>
-    this.solution()
-      ? (this.guesses().find((guess) => guess.isCorrect)?.attemptedText ?? null)
-      : null,
-  );
+  winningWord = computed(() => {
+    if (!this.won()) {
+      return null;
+    }
+    return (
+      this.solution() ?? this.guesses().find((guess) => guess.isCorrect)?.attemptedText ?? null
+    );
+  });
 
   //ngOnInit method to fetch the sketch details based on the ID from the route parameters
   ngOnInit() {
@@ -53,6 +56,7 @@ export class SketchDetail implements OnInit {
     }
     this.loadsketch(sketchId);
   }
+
   private loadsketch(id: string) {
     this.loading.set(true);
     this.errorMessage.set('');
@@ -78,10 +82,10 @@ export class SketchDetail implements OnInit {
 
   private fetchAttemps(sketchId: string) {
     this.restBackend.getGuessAttempts(sketchId).subscribe({
-      next: (data) => {
-        this.guesses.set(data.guesses ?? []);
-        if (data.solution) {
-          this.solution.set(data.solution);
+      next: (result) => {
+        this.guesses.set(result.guesses || []);
+        if (result.solution) {
+          this.solution.set(result.solution);
         }
       },
       error: (error) => {
@@ -89,21 +93,22 @@ export class SketchDetail implements OnInit {
       },
     });
   }
-  
-  private onSubmitGuess() {
+
+   onSubmitGuess() {
     const currentSketch = this.sketch();
-    const trimmed=this.guessInput.trim();
-    if(!currentSketch || !trimmed || !this.guessInput || this.submitting() || this.gameOver()) {
+    const trimmed = this.guessInput.trim();
+    if (!currentSketch || !trimmed || !this.guessInput || this.submitting() || this.gameOver()) {
       return;
     }
     this.submitting.set(true);
     this.guessError.set('');
     this.restBackend.submitGuess(currentSketch.id, trimmed).subscribe({
       next: (result) => {
-        this.guesses.update((prev) => [result.guess,...prev]);
+        this.guesses.update((prev) => [result.guess, ...prev]);
         this.guessInput = '';
-        if(result.lost && result.solution){
-          this.solution.set(result.solution);
+        if (result.lost && result.solution) {
+          if ((result.lost || result.guess?.isCorrect) && result.solution)
+            this.solution.set(result.solution);
         }
         this.submitting.set(false);
       },

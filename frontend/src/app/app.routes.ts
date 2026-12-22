@@ -22,12 +22,12 @@ export const routes: Routes = [
   },
   {
     path: 'register',
-    title: 'Register | QuickSketch',
+    title: 'Sign Up | QuickSketch',
     component: Register,
   },
   {
     path: 'rankings',
-    title: 'Classifiche | QuickSketch',
+    title: 'Rankings | QuickSketch',
     component: Rankings,
   },
   {
@@ -43,7 +43,7 @@ export const routes: Routes = [
   },
   {
     path: 'stats',
-    title: 'Le mie statistiche | QuickSketch',
+    title: 'My Stats | QuickSketch',
     component: Stats,
     canActivate: [authGuard],
   },
