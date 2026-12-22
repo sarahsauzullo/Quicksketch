@@ -1,1 +1,102 @@
-<p>rankings works!</p>
+<section>
+  <h1 class="mb-4">Rankings</h1>
+  <button class="btn btn-outline-secondary mb-3" routerLink="/gallery">
+    &larr; Back to Gallery
+  </button>
+  <div class="row g-4 align-items-start">
+    <div class="col-12 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white">
+          <h2 class="h5 mb-0">Best Drawers</h2>
+          <p class="text-body-secondary small mb-0">percentage of guessed sketches</p>
+        </div>
+        <div class="card-body p-0">
+          @if (loadingDrawers()) {
+            <div class="text-center">
+              <output class="spinner-border text-primary">
+                <span class="visually-hidden">Loading...</span>
+              </output>
+            </div>
+          } @else if (drawersErrorMessage()) {
+            <div class="alert alert-danger m-3" role="alert">
+              {{ drawersErrorMessage() }}
+            </div>
+          } @else if (drawers().length > 0) {
+            <div class="table-responsive">
+              <table class="table-hover align-middle table mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Player</th>
+                    <th scope="col">Guessed</th>
+                    <th scope="col">Drawn</th>
+                    <th scope="col">Success</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  @for (drawer of drawers(); track drawer.id) {
+                    <tr>
+                      <th scope="row">{{ $index + 1 }}</th>
+                      <td>{{ drawer.username }}</td>
+                      <td>{{ drawer.guessedSketches }}</td>
+                      <td>{{ drawer.totalSketches }}</td>
+                      <td>{{ drawer.percentage }} %</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="alert alert-info m-3">No drawers ranked yet.</p>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white">
+          <h2 class="h5 mb-0">Best Guessers</h2>
+          <p class="text-body-secondary small mb-0">number of correct guesses</p>
+        </div>
+        <div class="card-body p-0">
+          @if (loadingGuessers()) {
+            <div class="text-center py-4">
+              <output class="spinner-border text-primary">
+                <span class="visually-hidden">Loading...</span>
+              </output>
+            </div>
+          } @else if (guessersErrorMessage()) {
+            <div class="alert alert-danger m-3" role="alert">
+              {{ guessersErrorMessage() }}
+            </div>
+          } @else if (guessers().length > 0) {
+            <div class="table-responsive">
+              <table class="table-hover align-middle table mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Player</th>
+                    <th scope="col">WordsGuessed</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  @for (guesser of guessers(); track guesser.id) {
+                    <tr>
+                      <th scope="row">{{ $index + 1 }}</th>
+                      <td>{{ guesser.username }}</td>
+                      <td>{{ guesser.wordsGuessed }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="alert alert-info m-3">No guessers ranked yet.</p>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -40,6 +40,7 @@
             <h1 class="h4 card-title">Guess the Sketch</h1>
             @if (!authService.isAuthenticated()) {
               <p class="text-body-secondary">Sign in to try guessing this sketch.</p>
+              <a routerLink="/login" class="btn btn-primary w-100">Login to guess</a>
             } @else if (isAuthor()) {
               <div class="alert alert-info mb-0" role="alert">
                 You are the author of this sketch. You cannot guess your own sketch.
@@ -73,6 +74,7 @@
                       class="form-control"
                       placeholder="Enter your guess..."
                       [(ngModel)]="guessInput"
+                      [disabled]="submitting()"
                       autocomplete="off"
                       required
                     />
@@ -89,6 +91,11 @@
                     </button>
                   </div>
                 </form>
+              }
+              @if (guessError()) {
+                <div class="alert alert-warning py-2 small" role="alert">
+                  {{ guessError() }}
+                </div>
               }
             }
           </div>
